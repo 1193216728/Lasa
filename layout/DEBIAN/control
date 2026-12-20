@@ -1,0 +1,11 @@
+Package: io.minis.landticker
+Name: 横屏通知弹幕 · 游戏版
+Version: 0.7.0
+Architecture: iphoneos-arm64
+Maintainer: Minis
+Author: Minis
+Section: Tweaks
+Depends: firmware (>= 15.0), firmware (<< 18.0), mobilesubstrate
+Description: 横屏时用图标弹幕替代通知横幅。iOS 15–17，rootless / roothide 通用。
+ 无需开启勿扰模式，不影响竖屏下的普通通知横幅。
+Tag: role::enduser

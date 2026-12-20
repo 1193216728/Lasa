@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>title</key>
+	<string>横屏通知弹幕</string>
+	<key>items</key>
+	<array>
+
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>总开关</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>启用</string>
+			<key>key</key><string>Enabled</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><true/>
+		</dict>
+
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>外观</string>
+			<key>footerText</key><string>速度越大飞得越快；同屏数量满了以后新通知直接丢弃，不会叠在一起。</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSliderCell</string>
+			<key>label</key><string>速度 (px/s)</string>
+			<key>key</key><string>Speed</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><real>220</real>
+			<key>min</key><real>40</real>
+			<key>max</key><real>900</real>
+			<key>showValue</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSliderCell</string>
+			<key>label</key><string>字号</string>
+			<key>key</key><string>FontSize</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><real>13</real>
+			<key>min</key><real>8</real>
+			<key>max</key><real>30</real>
+			<key>showValue</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSliderCell</string>
+			<key>label</key><string>背景不透明度</string>
+			<key>key</key><string>PillAlpha</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><real>0.55</real>
+			<key>min</key><real>0</real>
+			<key>max</key><real>1</real>
+			<key>showValue</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSliderCell</string>
+			<key>label</key><string>首条纵向位置</string>
+			<key>key</key><string>YOffset</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><real>56</real>
+			<key>min</key><real>0</real>
+			<key>max</key><real>300</real>
+			<key>showValue</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSliderCell</string>
+			<key>label</key><string>同屏最多条数</string>
+			<key>key</key><string>MaxCount</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><real>4</real>
+			<key>min</key><real>1</real>
+			<key>max</key><real>10</real>
+			<key>showValue</key><true/>
+		</dict>
+
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>行为</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>只在横屏接管</string>
+			<key>key</key><string>OnlyLandscape</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>显示应用图标</string>
+			<key>key</key><string>ShowIcon</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>点击弹幕打开分屏</string>
+			<key>key</key><string>TapToSplit</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><true/>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>直接压掉系统横幅</string>
+			<key>key</key><string>SuppressBanner</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><false/>
+			<key>footerText</key><string>开启后连系统横幅都不出现（零闪烁），但个别通知可能不触发 didPresent 回调。</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSSwitchCell</string>
+			<key>label</key><string>严格匹配横幅目标</string>
+			<key>key</key><string>DestinationFilter</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><false/>
+			<key>footerText</key><string>默认关闭。若弹幕完全不出现，先确认这里没打开。</string>
+		</dict>
+
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>分屏</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSLinkListCell</string>
+			<key>label</key><string>分屏后端</string>
+			<key>key</key><string>SplitBackend</string>
+			<key>defaults</key><string>io.minis.landticker</string>
+			<key>default</key><integer>0</integer>
+			<key>detail</key><string>PSListItemsController</string>
+			<key>validValues</key>
+			<array><integer>0</integer><integer>1</integer><integer>2</integer></array>
+			<key>validTitles</key>
+			<array>
+				<string>自动</string>
+				<string>只用 TrollOpen</string>
+				<string>直接打开 App</string>
+			</array>
+		</dict>
+
+		<dict>
+			<key>cell</key><string>PSGroupCell</string>
+			<key>label</key><string>诊断</string>
+			<key>footerText</key><string>日志写在 /var/mobile/Library/Logs/LSTicker.log。改完设置即时生效，无需注销。</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSButtonCell</string>
+			<key>label</key><string>查看运行日志</string>
+			<key>action</key><string>showLog</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSButtonCell</string>
+			<key>label</key><string>清空日志</string>
+			<key>action</key><string>clearLog</string>
+		</dict>
+		<dict>
+			<key>cell</key><string>PSButtonCell</string>
+			<key>label</key><string>还原全部默认值</string>
+			<key>action</key><string>resetDefaults</string>
+		</dict>
+
+	</array>
+</dict>
+</plist>

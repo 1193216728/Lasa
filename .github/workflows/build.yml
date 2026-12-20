@@ -1,0 +1,41 @@
+name: Build LSTicker
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          brew install ldid make xz
+          echo "$(brew --prefix)/opt/make/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Install Theos and SDK
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"
+          git sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$RUNNER_TEMP/theos/sdks"
+          mv iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
+          echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
+
+      - name: Build
+        run: make package THEOS=$THEOS THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
+
+      - name: Show arch
+        run: |
+          for f in .theos/_/var/jb/Library/MobileSubstrate/DynamicLibraries/*.dylib; do
+            echo "$f"
+            xcrun lipo -info "$f"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LSTicker-deb
+          path: packages/*.deb
