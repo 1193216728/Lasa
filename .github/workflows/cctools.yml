@@ -22,10 +22,11 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
           cd /tmp/cctools/cctools
-          ls
-          if [ ! -x ./configure ]; then autoreconf -fi; fi
+          chmod +x ./configure || true
           LLVMCFG="$(command -v llvm-config || command -v llvm-config-18 || command -v llvm-config-19)"
           echo "llvm-config: $LLVMCFG"
+          ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools > /tmp/cfg.log 2>&1 || { echo '--- configure failed ---'; tail -30 /tmp/cfg.log; exit 1; }
+          set -e
           ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools \
             --with-llvm-config="$LLVMCFG" \
             ac_cv_lib_dispatch_dispatch_once=yes ac_cv_lib_BlocksRuntime__Block_release=yes
