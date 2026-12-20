@@ -22,7 +22,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
           cd /tmp/cctools/cctools
-          ./autogen.sh
+          ls
+          if [ ! -x ./configure ]; then autoreconf -fi; fi
           LLVMCFG="$(command -v llvm-config || command -v llvm-config-18 || command -v llvm-config-19)"
           echo "llvm-config: $LLVMCFG"
           ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools \
