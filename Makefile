@@ -9,7 +9,13 @@ ARCHS = arm64e
 endif
 
 ifeq ($(shell uname -s),Linux)
+# cctools-port 的 ld64 支持 arm64e 的认证指针重定位，优先用它；
+# 没有时退回 lld（只能出 arm64，产物不可用于设备）。
+ifneq ($(wildcard /usr/local/bin/ld64),)
+LDFLAGS += --ld-path=/usr/local/bin/ld64
+else
 LDFLAGS += -fuse-ld=lld
+endif
 endif
 
 INSTALL_TARGET_PROCESSES = SpringBoard

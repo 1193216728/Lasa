@@ -1,0 +1,76 @@
+name: Build with cctools ld64
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm make git xz-utils \
+            libplist-dev libssl-dev python3 autoconf automake libtool zlib1g-dev
+
+      - name: Build cctools ld64
+        run: |
+          git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
+          cd /tmp/cctools/cctools
+          ./autogen.sh
+          LLVMCFG="$(command -v llvm-config || command -v llvm-config-18 || command -v llvm-config-19)"
+          echo "llvm-config: $LLVMCFG"
+          ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools --with-llvm-config="$LLVMCFG"
+          make -j"$(nproc)"
+          sudo make install
+          ls /opt/cctools/bin | head -30
+          sudo ln -sf /opt/cctools/bin/x86_64-apple-darwin-ld /usr/local/bin/ld64
+          /usr/local/bin/ld64 -v 2>&1 | head -3 || true
+
+      - name: Build ldid and install wrapper
+        run: |
+          git clone --depth 1 https://github.com/ProcursusTeam/ldid.git /tmp/ldid
+          cd /tmp/ldid
+          make -j"$(nproc)" CXX=clang++ || make -j"$(nproc)" CXX=g++
+          sudo cp ldid /usr/local/bin/ldid.real
+          sudo cp "$GITHUB_WORKSPACE/tools/patch_arm64e.py" /usr/local/bin/patch_arm64e
+          sudo cp "$GITHUB_WORKSPACE/tools/ldid-wrapper" /usr/local/bin/ldid
+          sudo chmod +x /usr/local/bin/ldid /usr/local/bin/ldid.real /usr/local/bin/patch_arm64e
+
+      - name: Install Theos and SDK
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/sdks"
+          cd "$RUNNER_TEMP/sdks"
+          git sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$RUNNER_TEMP/theos/sdks"
+          mv iPhoneOS16.5.sdk "$RUNNER_TEMP/theos/sdks/"
+          TC="$RUNNER_TEMP/theos/toolchain/linux/iphone/bin"
+          mkdir -p "$TC"
+          for t in clang clang++ cc c++; do ln -sf "$(command -v $t)" "$TC/$t"; done
+          ln -sf /usr/local/bin/ld64 "$TC/ld"
+          LB="$(dirname "$(readlink -f "$(command -v clang)")")"
+          ln -sf "$LB/llvm-ar" "$TC/ar"
+          ln -sf "$LB/llvm-ranlib" "$TC/ranlib"
+          ln -sf "$LB/llvm-strip" "$TC/strip"
+          ln -sf "$LB/llvm-nm" "$TC/nm"
+          ln -sf "$LB/llvm-lipo" "$TC/lipo" || true
+          echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
+
+      - name: Build tweak
+        run: make package THEOS=$THEOS THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
+
+      - name: Verify arch
+        run: |
+          find .theos/_ -type f \( -name '*.dylib' -o -name 'LSTicker' \) -print | while read f; do
+            python3 -c "import struct,sys;d=open(sys.argv[1],'rb').read();s=struct.unpack('<I',d[8:12])[0];print('%-60s 0x%08x %s' % (sys.argv[1], s, 'OK' if s==0x80000002 else 'NOT arm64e'))" "$f"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LSTicker-cctools
+          path: packages/*.deb
