@@ -8,9 +8,6 @@ else
 ARCHS = arm64e
 endif
 
-# Linux 交叉工具链：lld 无法生成真正的 arm64e 切片（cpusubtype=2），
-# 因此统一出 arm64。arm64 切片在 arm64e 设备上可正常加载。
-
 ifeq ($(shell uname -s),Linux)
 LDFLAGS += -fuse-ld=lld
 endif

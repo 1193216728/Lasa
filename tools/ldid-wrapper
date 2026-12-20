@@ -1,0 +1,10 @@
+#!/bin/sh
+# ldid 包装器：签名前先把 cpusubtype 补成 arm64e。
+# 安装为 /usr/local/bin/ldid，真 ldid 在 /usr/local/bin/ldid.real。
+last=""
+for a in "$@"; do last="$a"; done
+case "$last" in
+  -*) ;;
+  *) [ -f "$last" ] && python3 /usr/local/bin/patch_arm64e "$last" ;;
+esac
+exec /usr/local/bin/ldid.real "$@"
