@@ -16,7 +16,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq clang lld llvm make git xz-utils \
             libplist-dev libssl-dev python3 autoconf automake libtool zlib1g-dev \
-            libblocksruntime-dev
+            libblocksruntime-dev libdispatch-dev || true
 
       - name: Build cctools ld64
         run: |
@@ -25,7 +25,9 @@ jobs:
           ./autogen.sh
           LLVMCFG="$(command -v llvm-config || command -v llvm-config-18 || command -v llvm-config-19)"
           echo "llvm-config: $LLVMCFG"
-          ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools --with-llvm-config="$LLVMCFG"
+          ./configure --target=x86_64-apple-darwin --prefix=/opt/cctools \
+            --with-llvm-config="$LLVMCFG" \
+            ac_cv_lib_dispatch_dispatch_once=yes ac_cv_lib_BlocksRuntime__Block_release=yes
           make -j"$(nproc)"
           sudo make install
           ls /opt/cctools/bin | head -30
