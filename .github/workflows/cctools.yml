@@ -15,7 +15,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq clang lld llvm make git xz-utils \
-            libplist-dev libssl-dev python3 autoconf automake libtool zlib1g-dev
+            libplist-dev libssl-dev python3 autoconf automake libtool zlib1g-dev \
+            libblocksruntime-dev
 
       - name: Build cctools ld64
         run: |
