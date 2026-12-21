@@ -20,8 +20,11 @@ jobs:
 
       - name: Build cctools ld64
         run: |
-          git clone --depth 1 https://github.com/tpoechtrager/cctools-port.git /tmp/cctools
-          cd /tmp/cctools/cctools
+          cd /tmp
+          curl -fsSL -o cctools.tar.gz https://github.com/tpoechtrager/cctools-port/archive/refs/heads/master.tar.gz
+          ls -lh cctools.tar.gz
+          tar xzf cctools.tar.gz
+          cd cctools-port-master/cctools
           chmod +x ./configure || true
           LLVMCFG="$(command -v llvm-config || command -v llvm-config-18 || command -v llvm-config-19)"
           echo "llvm-config: $LLVMCFG"
