@@ -2,7 +2,7 @@ name: Build with cctools ld64
 
 on:
   workflow_dispatch:
-  push:
+
 
 jobs:
   build:
